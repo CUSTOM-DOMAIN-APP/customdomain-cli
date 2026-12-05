@@ -63,7 +63,8 @@ type App struct {
 // Version is the release version, set at build time with -ldflags "-X .../internal/cli.Version=1.2.3".
 var Version = "dev"
 
-// userAgent names the CLI and its version on every request, so sign-ins and calls from a terminal can be counted.
+// userAgent names the CLI and its version on every request, so sign-ins and calls from a terminal can be counted, and
+// so the server can answer 426 client_update_required when a minimum version is set (EN23).
 func userAgent() string { return "customdomain-cli/" + Version }
 
 // FromEnv builds an App from the process environment.
@@ -90,7 +91,7 @@ func FromEnv() *App {
 		OpenURL: opener, In: in,
 		API: api, APIKey: strings.TrimSpace(os.Getenv("CUSTOMDOMAIN_API_KEY")),
 		CredPath: filepath.Join(dir, "customdomain", "credentials.json"),
-		HTTP:     &http.Client{Timeout: 30 * time.Second}, Out: os.Stdout, Err: os.Stderr,
+		HTTP:     &http.Client{Timeout: 30 * time.Second, CheckRedirect: refuseDowngrade}, Out: os.Stdout, Err: os.Stderr,
 		Now: time.Now, Sleep: sleepCtx,
 	}
 }
@@ -170,13 +171,28 @@ type apiError struct {
 	Status  int
 	Code    string `json:"code"`
 	Details string `json:"details"`
-	Title   string `json:"title"`
-	OAuth   string `json:"error"`
-	Desc    string `json:"error_description"`
+	// RequestID is the API's id for the call (the error body's request_id, else the X-Request-Id header), so a
+	// person can quote it to support.
+	RequestID string `json:"request_id"`
+	Title     string `json:"title"`
+	OAuth     string `json:"error"`
+	Desc      string `json:"error_description"`
 }
 
+// Error is the server's message, followed by the request id when the server sent one.
 func (e *apiError) Error() string {
+	msg := e.message()
+	if e.RequestID != "" {
+		msg += " (request id " + e.RequestID + ")"
+	}
+	return msg
+}
+
+func (e *apiError) message() string {
 	switch {
+	case e.Code == "client_update_required" && e.Details == "":
+		// The server's minimum client version (EN23): say plainly what to do, whatever the body carried.
+		return "Please update the CustomDomain CLI."
 	case e.Details != "":
 		return e.Details
 	case e.Desc != "":
@@ -191,7 +207,38 @@ func (e *apiError) Error() string {
 	return fmt.Sprintf("HTTP %d", e.Status)
 }
 
+// plainHTTPRefused is the message for a base URL that is not https and not this computer.
+const plainHTTPRefused = "refusing to send your access over plain http: set CUSTOMDOMAIN_API_URL to an https address (plain http is allowed only for localhost)"
+
+// checkSecure refuses a plain http address unless it points at this computer (localhost, 127.0.0.1 or ::1). It runs
+// before a request is sent, so no token or key ever travels over plain http.
+func checkSecure(u *url.URL) error {
+	switch u.Scheme {
+	case "https":
+		return nil
+	case "http":
+		switch strings.ToLower(u.Hostname()) {
+		case "localhost", "127.0.0.1", "::1":
+			return nil
+		}
+		return errors.New(plainHTTPRefused)
+	}
+	return fmt.Errorf("unsupported address %q: use an https address", u.Scheme+"://"+u.Host)
+}
+
+// refuseDowngrade is the HTTP client's redirect policy: a redirect from https to plain http (other than to this
+// computer) is stopped, because Go would forward the Authorization header to it.
+func refuseDowngrade(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("stopped after 10 redirects")
+	}
+	return checkSecure(req.URL)
+}
+
 func (a *App) do(req *http.Request, out any) error {
+	if err := checkSecure(req.URL); err != nil {
+		return err
+	}
 	resp, err := a.HTTP.Do(req)
 	if err != nil {
 		return fmt.Errorf("could not reach %s: %w", a.API, err)
@@ -201,6 +248,9 @@ func (a *App) do(req *http.Request, out any) error {
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		e := &apiError{Status: resp.StatusCode}
 		_ = json.Unmarshal(body, e)
+		if e.RequestID == "" {
+			e.RequestID = strings.TrimSpace(resp.Header.Get("X-Request-Id"))
+		}
 		return e
 	}
 	if out != nil && len(body) > 0 {
@@ -459,13 +509,35 @@ type connection struct {
 	Status string `json:"status"`
 }
 
+// maxDomainPages bounds the cursor loop, so a server that keeps answering with a cursor cannot hold the CLI forever.
+const maxDomainPages = 1000
+
+// domains lists every connected domain, following the API's next_cursor until the last page.
 func (a *App) domains(ctx context.Context) error {
-	var out struct {
-		Connections []connection `json:"connections"`
+	var all []connection
+	cursor := ""
+	for page := 0; ; page++ {
+		if page >= maxDomainPages {
+			return errors.New("the domain list is too long to read; narrow it in the console")
+		}
+		var out struct {
+			Connections []connection `json:"connections"`
+			NextCursor  string       `json:"next_cursor"`
+		}
+		path := "/v1/connections"
+		if cursor != "" {
+			path += "?cursor=" + url.QueryEscape(cursor)
+		}
+		if err := a.call(ctx, http.MethodGet, path, nil, &out); err != nil {
+			return err
+		}
+		all = append(all, out.Connections...)
+		if out.NextCursor == "" || out.NextCursor == cursor {
+			break
+		}
+		cursor = out.NextCursor
 	}
-	if err := a.call(ctx, http.MethodGet, "/v1/connections", nil, &out); err != nil {
-		return err
-	}
+	out := struct{ Connections []connection }{all}
 	if len(out.Connections) == 0 {
 		fmt.Fprintln(a.Out, "No domains yet.")
 		return nil
