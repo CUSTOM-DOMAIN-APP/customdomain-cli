@@ -5,6 +5,14 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 
 ## [Unreleased]
 
+### Changed
+- The command refuses a plain `http` address, and does not follow a redirect from https to http.
+- It follows the domains list to the last page and prints the request id with every error.
+- It sends its name and version with each request, so a minimum version can be asked for.
+
+### Added
+- Release files are checked with `verify-release.sh`.
+
 ## [0.1.2] - 2026-11-13
 
 ### Changed

@@ -30,6 +30,15 @@ customdomain version                                         print the version
 and writes `CUSTOMDOMAIN_API_KEY` and `CUSTOMDOMAIN_APPLICATION_ID` to your env file, so the key never has to be
 copied or pasted. It works the same when a coding agent runs it for you.
 
+## Verify a download
+
+Each release's checksum file is signed, and every archive has a bill of materials. With
+[cosign](https://docs.sigstore.dev/cosign/installation/) installed, check a release with:
+
+```bash
+./verify-release.sh <version>
+```
+
 Docs: [docs.customdomain.ai](https://docs.customdomain.ai).
 
 ## License
