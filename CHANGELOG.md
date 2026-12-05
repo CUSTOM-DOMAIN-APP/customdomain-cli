@@ -5,6 +5,12 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 
 ## [Unreleased]
 
+### Changed
+- `domains` lists every connected domain, following the API's pages until the last one.
+- Errors from the API end with its request id, so you can quote it to support.
+- A plain `http` address is refused before anything is sent, except for this computer. A redirect from `https` to plain `http` is stopped.
+- This repository is a read only mirror of the CustomDomain™ source.
+
 ## [0.1.2] - 2026-11-13
 
 ### Changed
