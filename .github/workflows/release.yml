@@ -1,5 +1,5 @@
 # release.yml runs on a version tag: goreleaser builds the binaries, attaches them to the GitHub release, signs
-# the checksum file (keyless cosign), publishes a bill of materials per archive and updates the Homebrew formula;
+# the checksum file (keyless cosign), publishes a bill of materials per archive and updates the Homebrew cask;
 # npm/publish.mjs then publishes the same binaries to npm with provenance.
 # Pinning rule: every action is pinned to a full commit SHA with its version in a trailing comment, and the tools it
 # installs (goreleaser, cosign, syft, npm) are pinned to a fixed version. Bump them by hand, never to "latest".
