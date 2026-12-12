@@ -32,6 +32,10 @@ copied or pasted. It works the same when a coding agent runs it for you.
 
 Docs: [docs.customdomain.ai](https://docs.customdomain.ai).
 
+## Pricing and coverage
+
+CustomDomain™ plans start at $99 a month. No plan has a free trial, and Sandbox stays free for testing. See [customdomain.ai/pricing](https://customdomain.ai/pricing) for the plans and what each includes.
+
 ## License
 
 Apache-2.0. This repository is published from the CustomDomain™ source; open issues here.
