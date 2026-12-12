@@ -9,10 +9,10 @@
 |  | Install |
 |---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/npm/e7e5e4"><img src="https://cdn.simpleicons.org/npm/1c1917" alt="npm" width="20" height="20"></picture> | `npm install -g @customdomain/cli` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/homebrew/e7e5e4"><img src="https://cdn.simpleicons.org/homebrew/1c1917" alt="Homebrew" width="20" height="20"></picture> | `brew install custom-domain-app/tap/customdomain` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/homebrew/e7e5e4"><img src="https://cdn.simpleicons.org/homebrew/1c1917" alt="Homebrew" width="20" height="20"></picture> | `brew install --cask custom-domain-app/tap/customdomain` (macOS) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/github/e7e5e4"><img src="https://cdn.simpleicons.org/github/1c1917" alt="GitHub" width="20" height="20"></picture> | Binaries for macOS, Linux and Windows on the [releases page](https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/releases) |
 
-Or run it once without installing: `npx @customdomain/cli init`.
+Or run it once without installing: `npx @customdomain/cli init`. On Linux and Windows, install with npm or download a binary from the GitHub releases.
 
 ## Use
 

@@ -5,10 +5,10 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 
 ## [Unreleased]
 
-## [0.1.3] - 2026-12-11
+## [0.1.3] - unreleased
 
 ### Changed
-- The readme gains a "Pricing and coverage" section: plans start at $99 a month, no plan has a free trial, and Sandbox stays free for testing. No code change.
+- The readme gains a "Pricing and coverage" section: plans start at $99 a month, no plan has a free trial, and Sandbox stays free for testing. The Homebrew install line is now `brew install --cask custom-domain-app/tap/customdomain`, because the release publishes a cask (macOS only) and no longer a formula. No code change.
 
 ## [0.1.2] - 2026-11-13
 
