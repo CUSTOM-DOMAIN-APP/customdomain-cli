@@ -21,7 +21,9 @@ customdomain init [--app app_123] [--env-file .env.local]    create an API key a
 customdomain login                                           sign in from this terminal
 customdomain logout                                          end this terminal's access
 customdomain whoami                                          who this terminal acts as
-customdomain domains                                         list your connected domains
+customdomain domains [list]                                  list your connected domains
+customdomain domain status <domain>                          show a domain's state (read only)
+customdomain logs view <domain> [--limit 50] [--kind drift.] show a domain's log, newest first (read only)
 customdomain doctor <domain>                                 where a domain's DNS lives and what is in the way
 customdomain version                                         print the version
 ```
@@ -29,6 +31,15 @@ customdomain version                                         print the version
 `init` is the quickest start. It opens a page where you approve the sign-in, creates an API key for your application
 and writes `CUSTOMDOMAIN_API_KEY` and `CUSTOMDOMAIN_APPLICATION_ID` to your env file, so the key never has to be
 copied or pasted. It works the same when a coding agent runs it for you.
+
+## Verify a download
+
+Each release's checksum file is signed, and every archive has a bill of materials. With
+[cosign](https://docs.sigstore.dev/cosign/installation/) installed, check a release with:
+
+```bash
+./verify-release.sh <version>
+```
 
 Docs: [docs.customdomain.ai](https://docs.customdomain.ai).
 
@@ -38,4 +49,4 @@ CustomDomain™ plans start at $99 a month. No plan has a free trial, and Sandbo
 
 ## License
 
-Apache-2.0. This repository is published from the CustomDomain™ source; open issues here.
+Apache-2.0. This repository is a read only mirror of the CustomDomain™ source: changes are made in the main repository, so open an issue here to suggest one.

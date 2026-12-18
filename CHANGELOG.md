@@ -5,6 +5,24 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-18
+
+### Added
+- `domain status <domain>` and `logs view <domain>` show a domain's state and log. Both only read.
+- `domains list` is the same as `domains`.
+- `verify-release.sh <version>` checks a downloaded release: the signature of its checksum file, then the archive.
+
+### Changed
+- `domains` lists every connected domain, following the API's pages until the last one.
+- Errors from the API end with its request id, so you can quote it to support.
+- A plain `http` address is refused before anything is sent, except for this computer. A redirect from `https` to plain `http` is stopped.
+- When the API asks for a newer version, the message reads "Please update the CustomDomain™ CLI."
+- Release checksums are signed and each archive ships with a bill of materials.
+- This repository is a read only mirror of the CustomDomain™ source.
+
+### Fixed
+- `-h` or `--help` after a command prints the help and sends nothing; `domain status --help` no longer looks up a domain named `--help`.
+
 ## [0.1.3] - 2026-12-15
 
 ### Changed
@@ -27,7 +45,8 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 - `init` signs you in through the browser, creates an API key for your application and writes it to the project's env file.
 - Binaries for macOS, Linux and Windows, and installs through npm and Homebrew.
 
-[Unreleased]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.0...v0.1.1

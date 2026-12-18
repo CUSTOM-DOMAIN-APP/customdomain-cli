@@ -1,6 +1,8 @@
 # .goreleaser.yaml builds the customdomain binaries for each release tag, attaches them to the GitHub release
 # and updates the Homebrew cask in CUSTOM-DOMAIN-APP/homebrew-tap. npm/publish.mjs then publishes the same
-# binaries to npm. The version comes from the tag.
+# binaries to npm. The version comes from the tag. The checksum file is signed with keyless cosign (the signature
+# and certificate are release assets) and each archive gets a bill of materials (SPDX JSON, made by syft); the
+# release workflow installs both tools. See verify-release.sh.
 version: 2
 project_name: customdomain
 
@@ -25,6 +27,24 @@ archives:
 
 checksum:
   name_template: checksums.txt
+
+signs:
+  - id: checksums
+    cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sig"
+    certificate: "${artifact}.pem"
+    args:
+      - sign-blob
+      - "--yes"
+      - "--output-signature=${signature}"
+      - "--output-certificate=${certificate}"
+      - "${artifact}"
+    output: true
+
+sboms:
+  - id: archives
+    artifacts: archive
 
 changelog:
   use: github-native
