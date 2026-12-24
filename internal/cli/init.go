@@ -76,15 +76,13 @@ func (a *App) init(ctx context.Context, args []string) error {
 		}
 	}
 
-	var list struct {
-		Applications []initApp `json:"applications"`
-	}
-	if err := a.call(ctx, "GET", "/v1/applications", nil, &list); err != nil {
+	apps, err := a.listApplications(ctx)
+	if err != nil {
 		return fmt.Errorf("could not list your applications: %w", err)
 	}
-	app, err := pickApp(list.Applications, appID)
+	app, err := pickApp(apps, appID)
 	if errors.Is(err, errSeveralApps) && a.In != nil {
-		app, err = a.askApp(list.Applications)
+		app, err = a.askApp(apps)
 	}
 	if err != nil {
 		return err
@@ -198,6 +196,39 @@ func (a *App) askApp(apps []initApp) (initApp, error) {
 		}
 	}
 	return initApp{}, errors.New("no application chosen; run init again, or pass --app")
+}
+
+// maxApplicationPages bounds the cursor loop of listApplications (1000 rows a page).
+const maxApplicationPages = 50
+
+// listApplications reads every application: the route answers one bounded page (200 rows) with a next_cursor, so the
+// first request is the bare path and later ones add limit=1000 and the cursor. A list that stays cut is an error, never
+// a partial answer, so init cannot pick from a list that is missing rows.
+func (a *App) listApplications(ctx context.Context) ([]initApp, error) {
+	var all []initApp
+	cursor := ""
+	for page := 0; page < maxApplicationPages; page++ {
+		var out struct {
+			Applications []initApp `json:"applications"`
+			NextCursor   string    `json:"next_cursor"`
+		}
+		path := "/v1/applications"
+		if cursor != "" {
+			path += "?limit=1000&cursor=" + url.QueryEscape(cursor)
+		}
+		if err := a.call(ctx, "GET", path, nil, &out); err != nil {
+			return nil, err
+		}
+		all = append(all, out.Applications...)
+		if out.NextCursor == "" {
+			return all, nil
+		}
+		if out.NextCursor == cursor {
+			break
+		}
+		cursor = out.NextCursor
+	}
+	return nil, errors.New("the application list is too long to read; pass --app to name one")
 }
 
 // pickApp is the application `--app` names, or the only one, or the only test mode one.

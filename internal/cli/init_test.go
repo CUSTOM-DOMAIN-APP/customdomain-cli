@@ -76,6 +76,21 @@ func TestInitAsksWhichApplicationWhenItCannotTell(t *testing.T) {
 	}
 }
 
+// The applications route answers one bounded page (200 rows); init must follow next_cursor, or a Sandbox application on a
+// later page is not seen and the wrong application is picked.
+func TestInitFollowsTheApplicationListPages(t *testing.T) {
+	r, dir := initRig(t, liveApp)
+	r.api.moreApps = []map[string]any{testApp}
+	env := filepath.Join(dir, ".env.local")
+	if code := r.app.Run(context.Background(), []string{"init", "--env-file", env}); code != 0 {
+		t.Fatalf("init = %d: %s", code, r.out)
+	}
+	b, _ := os.ReadFile(env)
+	if !strings.Contains(string(b), "CUSTOMDOMAIN_APPLICATION_ID=app_test") {
+		t.Fatalf("env file = %q, want the Sandbox application from page two", b)
+	}
+}
+
 func TestInitInATerminalAsksForTheApplicationByNumber(t *testing.T) {
 	r, dir := initRig(t, liveApp, map[string]any{"id": "app_test", "name": "Acme test", "sandbox": false})
 	r.app.In = strings.NewReader("9\n2\n")

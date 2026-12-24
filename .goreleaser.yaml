@@ -58,7 +58,7 @@ homebrew_casks:
         url: git@github.com:CUSTOM-DOMAIN-APP/homebrew-tap.git
         private_key: "{{ .Env.HOMEBREW_TAP_DEPLOY_KEY }}"
     directory: Casks
-    homepage: https://customdomain.ai
+    homepage: https://customdomain.ai/
     description: Connect custom domains to your app from the terminal
     commit_author:
       name: github-actions[bot]

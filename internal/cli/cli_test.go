@@ -28,6 +28,7 @@ type fakeAPI struct {
 	deviceOff bool
 	wantScope string
 	apps      []map[string]any
+	moreApps  []map[string]any // a second page of applications, read with the cursor "p2"
 	keyBodies []string
 }
 
@@ -84,7 +85,14 @@ func (f *fakeAPI) handler(t *testing.T) http.Handler {
 			writeJSON(200, map[string]any{"provider": "Cloudflare", "setup_type": "oauth", "supports_automatic": true,
 				"record_conflicts": []map[string]any{{"kind": "value-mismatch", "host": "shop.example.com", "type": "A", "existing": "1.2.3.4"}}})
 		case "/v1/applications":
-			writeJSON(200, map[string]any{"applications": f.apps})
+			switch {
+			case r.URL.Query().Get("cursor") == "p2":
+				writeJSON(200, map[string]any{"applications": f.moreApps})
+			case f.moreApps != nil:
+				writeJSON(200, map[string]any{"applications": f.apps, "next_cursor": "p2"})
+			default:
+				writeJSON(200, map[string]any{"applications": f.apps})
+			}
 		case "/v1/applications/app_test/keys":
 			b, _ := io.ReadAll(r.Body)
 			f.keyBodies = append(f.keyBodies, string(b))

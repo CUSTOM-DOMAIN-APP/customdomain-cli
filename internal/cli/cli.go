@@ -119,8 +119,23 @@ Usage:
   customdomain logs view <domain> [--limit 50] [--kind drift.] show a domain's log, newest first (read only)
   customdomain doctor <domain>                                 check where a domain's DNS lives and what is in the way
   customdomain init [--app app_123] [--env-file .env.local]    create an API key and save it to the project's env file
+  customdomain apps [list] [--json]                            list your applications
+  customdomain apps get <app_id> [--json]                      show one application
+  customdomain keys [list] [--app app_123] [--json]            list an application's API keys (never their secrets)
+  customdomain keys create [--app app_123] [--name n] --yes    create an API key
+  customdomain keys rotate <key_id> [--keep-old] --yes         replace a key with a new one, then revoke the old one
+  customdomain keys revoke <key_id> [--app app_123] --yes [--confirm-code 12345678]  revoke an API key
+  customdomain webhooks [list] [--app app_123] [--json]        list your webhook endpoints
+  customdomain webhooks create <https_url> [--events a,b] --yes  add a webhook endpoint
+  customdomain webhooks test <webhook_id> --yes                send one signed test event to an endpoint
+  customdomain webhooks deliveries [--webhook id] [--limit 20] recent delivery attempts, newest first
+  customdomain webhooks delivery <delivery_id>                 one delivery attempt and its retries
+  customdomain usage [--period 2026-12] [--json]               domain usage and plan for a month
   customdomain version                                         print the version
 
+Commands that change something (create, rotate, revoke, test) send nothing without --yes, or a typed yes in a
+terminal. A new secret goes to --env-file .env.local, or to the screen only with --show-secret.
+--app may be left out when the workspace has one application.
 An API key in CUSTOMDOMAIN_API_KEY is used instead of a sign in when it is set.
 Set CUSTOMDOMAIN_NO_BROWSER=1 to only print the approval link instead of opening it.
 `
@@ -167,6 +182,14 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		err = a.logsView(ctx, args[2:])
 	case "init":
 		err = a.init(ctx, args[1:])
+	case "apps":
+		err = a.apps(ctx, args[1:])
+	case "keys":
+		err = a.keys(ctx, args[1:])
+	case "webhooks":
+		err = a.webhooks(ctx, args[1:])
+	case "usage":
+		err = a.showUsage(ctx, args[1:])
 	case "doctor":
 		if len(args) != 2 {
 			fmt.Fprint(a.Err, Usage)
@@ -181,6 +204,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		return 0
 	default:
 		fmt.Fprintf(a.Err, "unknown command %q\n\n%s", args[0], Usage)
+		return 2
+	}
+	if errors.Is(err, errUsage) {
+		fmt.Fprint(a.Err, Usage)
 		return 2
 	}
 	if err != nil {
@@ -295,7 +322,9 @@ func (a *App) postForm(ctx context.Context, path string, form url.Values, out an
 	return a.do(req, out)
 }
 
-func (a *App) call(ctx context.Context, method, path string, in, out any) error {
+// call sends one authenticated request. headers are optional extra request headers as name, value pairs (the emailed
+// confirmation code of `keys revoke`).
+func (a *App) call(ctx context.Context, method, path string, in, out any, headers ...string) error {
 	bearer, err := a.bearer(ctx)
 	if err != nil {
 		return err
@@ -312,6 +341,9 @@ func (a *App) call(ctx context.Context, method, path string, in, out any) error 
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("X-CustomDomain-Client", "cli")
 	req.Header.Set("User-Agent", userAgent())
+	for i := 0; i+1 < len(headers); i += 2 {
+		req.Header.Set(headers[i], headers[i+1])
+	}
 	if in != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

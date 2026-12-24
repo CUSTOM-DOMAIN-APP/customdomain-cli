@@ -128,6 +128,9 @@ func TestHelpFlagPrintsUsageAndSendsNothing(t *testing.T) {
 	if len(methods) != 0 {
 		t.Errorf("help sent requests: %v", methods)
 	}
+	if !strings.Contains(Usage, "the CustomDomain™ command line client") {
+		t.Errorf("usage line lacks the brand: %s", Usage)
+	}
 }
 
 func TestUpdateMessageUsesTheBrand(t *testing.T) {
