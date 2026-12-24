@@ -1,0 +1,332 @@
+{
+  "_comment": "Answers of the public API for the account commands, shaped by apps/app/openapi-v1.yaml (listApplications, getApplication, listApiKeys, createApiKey, revokeApiKey, listWebhooks, createWebhook, testWebhook, listWebhookDeliveries, getWebhookDelivery, getUsage). Ids and secrets are fake. An entry with query matches only when every listed query value is sent; the first match wins.",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/v1/applications",
+      "status": 200,
+      "body": {
+        "applications": [
+          {
+            "id": "app_1",
+            "name": "Shop",
+            "environment": "production",
+            "created_at": "2026-11-02T09:00:00Z"
+          },
+          {
+            "id": "app_sb",
+            "name": "Shop Sandbox",
+            "environment": "development",
+            "sandbox": true,
+            "created_at": "2026-11-03T09:00:00Z"
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/applications/app_1",
+      "status": 200,
+      "body": {
+        "id": "app_1",
+        "name": "Shop",
+        "environment": "production",
+        "default_origin": "origin.shop.example",
+        "created_at": "2026-11-02T09:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/applications/app_1/keys",
+      "status": 200,
+      "body": {
+        "keys": [
+          {
+            "id": "key_1",
+            "application_id": "app_1",
+            "name": "server",
+            "prefix": "cd_live_k1",
+            "environment": "production",
+            "is_default": false,
+            "scope": "application",
+            "scopes": [
+              "domains:read"
+            ],
+            "last_used_at": "2026-12-10T08:00:00Z",
+            "created_at": "2026-11-02T09:05:00Z"
+          },
+          {
+            "id": "key_2",
+            "application_id": "app_1",
+            "name": "old",
+            "prefix": "cd_live_k2",
+            "environment": "production",
+            "is_default": false,
+            "scope": "application",
+            "created_at": "2026-11-01T09:05:00Z",
+            "revoked_at": "2026-11-20T10:00:00Z"
+          },
+          {
+            "id": "key_3",
+            "application_id": "app_1",
+            "name": "default",
+            "prefix": "cd_live_k3",
+            "environment": "production",
+            "is_default": true,
+            "scope": "workspace",
+            "created_at": "2026-10-01T09:05:00Z"
+          },
+          {
+            "id": "key_4",
+            "application_id": "app_1",
+            "name": "ci",
+            "prefix": "cd_live_k4",
+            "environment": "production",
+            "is_default": false,
+            "scope": "application",
+            "created_at": "2026-12-01T09:05:00Z",
+            "expires_at": "2027-03-01T00:00:00Z"
+          },
+          {
+            "id": "key_5",
+            "application_id": "app_1",
+            "name": "agent:ops",
+            "prefix": "cd_live_k5",
+            "environment": "production",
+            "is_default": false,
+            "scope": "application",
+            "created_at": "2026-12-01T09:06:00Z"
+          },
+          {
+            "id": "key_6",
+            "application_id": "app_1",
+            "name": "member:mem_1",
+            "prefix": "cd_live_k6",
+            "environment": "production",
+            "is_default": false,
+            "scope": "application",
+            "created_at": "2026-12-01T09:07:00Z"
+          },
+          {
+            "id": "key_7",
+            "application_id": "app_1",
+            "name": "builds:site",
+            "prefix": "cd_live_k7",
+            "environment": "production",
+            "is_default": false,
+            "scope": "application",
+            "created_at": "2026-12-01T09:08:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/applications/app_1/keys",
+      "status": 201,
+      "body": {
+        "id": "key_9",
+        "application_id": "app_1",
+        "name": "server",
+        "prefix": "cd_live_k9",
+        "environment": "production",
+        "is_default": false,
+        "scope": "application",
+        "scopes": [
+          "domains:read"
+        ],
+        "created_at": "2026-12-18T10:00:00Z",
+        "key": "cd_live_k9SECRETVALUE"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/applications/app_1/keys/key_1",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/webhooks",
+      "query": {
+        "cursor": "page2"
+      },
+      "status": 200,
+      "body": {
+        "webhooks": [
+          {
+            "id": "wh_2",
+            "application_id": "app_1",
+            "url": "https://hooks.example.com/b",
+            "events": [
+              "connection.live"
+            ],
+            "paused_at": "2026-12-01T00:00:00Z",
+            "created_at": "2026-11-05T09:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/webhooks",
+      "status": 200,
+      "body": {
+        "webhooks": [
+          {
+            "id": "wh_1",
+            "application_id": "app_1",
+            "url": "https://hooks.example.com/a",
+            "events": [],
+            "created_at": "2026-11-04T09:00:00Z"
+          }
+        ],
+        "next_cursor": "page2"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/webhooks",
+      "status": 201,
+      "body": {
+        "id": "wh_9",
+        "application_id": "app_1",
+        "url": "https://hooks.example.com/new",
+        "events": [
+          "connection.live",
+          "connection.failed"
+        ],
+        "secret": "whsec_FAKESECRET",
+        "created_at": "2026-12-18T10:00:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/webhooks/wh_1:test",
+      "status": 200,
+      "body": {
+        "id": "whd_7",
+        "endpoint_id": "wh_1",
+        "application_id": "app_1",
+        "url": "https://hooks.example.com/a",
+        "event_id": "evt_7",
+        "event_type": "webhook.test",
+        "attempts": 1,
+        "status_code": 200,
+        "delivered": true,
+        "created_at": "2026-12-18T10:01:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/webhooks/wh_2:test",
+      "status": 200,
+      "body": {
+        "id": "whd_8",
+        "endpoint_id": "wh_2",
+        "url": "https://hooks.example.com/b",
+        "event_id": "evt_8",
+        "event_type": "webhook.test",
+        "attempts": 1,
+        "status_code": 500,
+        "delivered": false,
+        "error": "receiver answered 500",
+        "created_at": "2026-12-18T10:02:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/webhook-deliveries",
+      "status": 200,
+      "body": {
+        "deliveries": [
+          {
+            "id": "whd_2",
+            "endpoint_id": "wh_1",
+            "application_id": "app_1",
+            "url": "https://hooks.example.com/a",
+            "event_id": "evt_2",
+            "event_type": "connection.live",
+            "domain": "shop.example.com",
+            "attempts": 2,
+            "status_code": 200,
+            "delivered": true,
+            "created_at": "2026-12-17T12:00:00Z"
+          },
+          {
+            "id": "whd_1",
+            "endpoint_id": "wh_1",
+            "application_id": "app_1",
+            "url": "https://hooks.example.com/a",
+            "event_id": "evt_2",
+            "event_type": "connection.live",
+            "domain": "shop.example.com",
+            "attempts": 1,
+            "status_code": 0,
+            "delivered": false,
+            "error": "timeout",
+            "created_at": "2026-12-17T11:59:00Z"
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/webhook-deliveries/whd_2",
+      "status": 200,
+      "body": {
+        "id": "whd_2",
+        "endpoint_id": "wh_1",
+        "url": "https://hooks.example.com/a",
+        "event_id": "evt_2",
+        "event_type": "connection.live",
+        "domain": "shop.example.com",
+        "attempts": 2,
+        "status_code": 200,
+        "delivered": true,
+        "created_at": "2026-12-17T12:00:00Z",
+        "history": [
+          {
+            "id": "whd_1",
+            "event_type": "connection.live",
+            "attempts": 1,
+            "status_code": 0,
+            "delivered": false,
+            "created_at": "2026-12-17T11:59:00Z"
+          },
+          {
+            "id": "whd_2",
+            "event_type": "connection.live",
+            "attempts": 2,
+            "status_code": 200,
+            "delivered": true,
+            "created_at": "2026-12-17T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/billing/usage",
+      "status": 200,
+      "body": {
+        "org": "ten_1",
+        "period": "2026-12",
+        "used": 3,
+        "mode": "live",
+        "plan": "core",
+        "plan_name": "Core",
+        "quota": 10,
+        "quota_used": 3,
+        "quota_window_months": 1,
+        "limit": 10,
+        "remaining": 7,
+        "quota_state": "ok",
+        "quota_enforced": false,
+        "hard_cap": false,
+        "metered": false
+      }
+    }
+  ]
+}

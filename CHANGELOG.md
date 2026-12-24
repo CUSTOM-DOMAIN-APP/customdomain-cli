@@ -5,6 +5,16 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 
 ## [Unreleased]
 
+### Added
+- `apps` and `apps get <app_id>` list your applications and show one.
+- `keys` lists an application's API keys (never their secrets). `keys create`, `keys rotate <key_id>` and `keys revoke <key_id>` create, replace and revoke keys.
+- `webhooks` lists your webhook endpoints. `webhooks create <https_url>` adds one, `webhooks test <webhook_id>` sends it one signed test event, and `webhooks deliveries` and `webhooks delivery <delivery_id>` show recent delivery attempts and their retries.
+- `usage` shows a month's domain usage and your plan.
+- Every new command takes `--json` and then prints the API's own answer.
+
+### Changed
+- Commands that change something send nothing without `--yes`, or `yes` typed in a terminal. A new secret goes to `--env-file` (`CUSTOMDOMAIN_API_KEY` or `CUSTOMDOMAIN_WEBHOOK_SECRET`) or, only with `--show-secret`, to the screen.
+
 ## [0.1.4] - 2026-12-18
 
 ### Added
