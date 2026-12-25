@@ -5,6 +5,9 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 
 ## [Unreleased]
 
+### Fixed
+- `verify-release.sh` accepts a good release again. It stopped with an error after the signature and checksum had both passed. The released files were never affected.
+
 ## [0.1.5] - 2026-12-25
 
 ### Added
