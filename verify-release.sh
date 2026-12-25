@@ -43,6 +43,7 @@ cosign verify-blob \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   checksums.txt
 
-grep -F "  $archive" checksums.txt >expected.txt || { echo "$archive is not in checksums.txt" >&2; exit 1; }
+# The name must match whole: the list also holds "$archive.sbom.json", which is not downloaded.
+awk -v name="$archive" '$2 == name { print; found = 1 } END { exit !found }' checksums.txt >expected.txt || { echo "$archive is not in checksums.txt" >&2; exit 1; }
 "${sum[@]}" -c expected.txt
 echo "verified: customdomain v$version, $archive"
