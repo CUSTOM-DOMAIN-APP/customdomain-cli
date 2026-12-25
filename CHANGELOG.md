@@ -5,12 +5,14 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-25
+
 ### Added
 - `apps` and `apps get <app_id>` list your applications and show one.
 - `keys` lists an application's API keys (never their secrets). `keys create`, `keys rotate <key_id>` and `keys revoke <key_id>` create, replace and revoke keys.
 - `webhooks` lists your webhook endpoints. `webhooks create <https_url>` adds one, `webhooks test <webhook_id>` sends it one signed test event, and `webhooks deliveries` and `webhooks delivery <delivery_id>` show recent delivery attempts and their retries.
 - `usage` shows a month's domain usage and your plan.
-- Every new command takes `--json` and then prints the API's own answer.
+- Every new command takes `--json` for output a script can read.
 
 ### Changed
 - Commands that change something send nothing without `--yes`, or `yes` typed in a terminal. A new secret goes to `--env-file` (`CUSTOMDOMAIN_API_KEY` or `CUSTOMDOMAIN_WEBHOOK_SECRET`) or, only with `--show-secret`, to the screen.
@@ -55,7 +57,8 @@ All notable changes to the CustomDomain™ command line are recorded here. The f
 - `init` signs you in through the browser, creates an API key for your application and writes it to the project's env file.
 - Binaries for macOS, Linux and Windows, and installs through npm and Homebrew.
 
-[Unreleased]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/CUSTOM-DOMAIN-APP/customdomain-cli/compare/v0.1.1...v0.1.2
